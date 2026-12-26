@@ -1,107 +1,57 @@
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SectionHeader } from "./SectionHeader";
 
-gsap.registerPlugin(ScrollTrigger);
-
-type Tag = { label: string; flagship?: boolean; cursor?: boolean };
-
-const groups: { label: string; tags: Tag[] }[] = [
+const skillGroups = [
   {
-    label: "LANGUAGES",
-    tags: [
-      { label: "JavaScript", flagship: true },
-      { label: "TypeScript", flagship: true, cursor: true },
-      { label: "Python" }, { label: "Java" }, { label: "HTML" }, { label: "CSS" },
-    ],
+    label: "Languages",
+    items: ["Python", "Java", "TypeScript", "JavaScript", "SQL", "HTML/CSS"],
   },
   {
-    label: "FRAMEWORKS & LIBRARIES",
-    tags: [
-      { label: "Next.js", flagship: true, cursor: true },
-      { label: "React", flagship: true },
-      { label: "Firebase", flagship: true },
-      { label: "Angular" }, { label: "Tailwind CSS" }, { label: "shadcn/ui" },
-      { label: "Framer Motion" }, { label: "Expo" }, { label: "React Native" }, { label: "Spring Boot" },
-    ],
+    label: "AI & ML",
+    items: ["CrewAI", "Google Gemini API", "Google ML Kit Pose Detection"],
   },
   {
-    label: "BACKEND & DATABASE",
-    tags: [
-      { label: "Firebase Firestore", flagship: true, cursor: true },
-      { label: "Firebase Auth", flagship: true },
-      { label: "MySQL" }, { label: "REST APIs" },
-    ],
+    label: "Backend & APIs",
+    items: ["FastAPI", "Spring Boot", "REST APIs", "Pydantic", "Spring Mail"],
   },
   {
-    label: "TOOLS & PLATFORMS",
-    tags: [
-      { label: "Git", flagship: true, cursor: true },
-      { label: "GitHub" }, { label: "VS Code" }, { label: "IntelliJ IDEA" },
-      { label: "AWS (Cloud Arch.)" }, { label: "Vercel" },
-    ],
+    label: "Frontend",
+    items: ["React", "Next.js", "Angular", "Tailwind CSS", "Zod", "DOMPurify"],
+  },
+  {
+    label: "Databases & Tools",
+    items: ["MySQL", "SQLite", "Firebase (Firestore, Auth)", "Git", "GitHub", "Postman", "VS Code", "Vercel", "unittest"],
   },
 ];
 
-const SkillTag = ({ tag }: { tag: Tag }) => (
-  <span
-    data-cursor="hover"
-    className={`group inline-flex items-center border px-4 py-2 font-mono text-[12px] transition-all duration-150 ${
-      tag.flagship
-        ? "border-accent bg-bg-surface text-accent hover:bg-accent/10"
-        : "border-text-faint bg-bg-surface text-text-primary hover:border-border-bold hover:bg-bg-elevated"
-    }`}
-  >
-    {tag.label}
-    {tag.flagship && <span className="ml-1.5">★</span>}
-    {tag.cursor && <span className="ml-1 blink text-accent">_</span>}
-  </span>
-);
-
 export const Skills = () => {
-  const wrap = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (!wrap.current) return;
-    const groupEls = wrap.current.querySelectorAll<HTMLDivElement>("[data-group]");
-    groupEls.forEach((g, gi) => {
-      const tags = g.querySelectorAll("[data-tag]");
-      gsap.fromTo(
-        tags,
-        { y: 16, autoAlpha: 0 },
-        {
-          y: 0,
-          autoAlpha: 1,
-          stagger: 0.04,
-          duration: 0.4,
-          ease: "power2.out",
-          delay: gi * 0.15,
-          scrollTrigger: { trigger: g, start: "top 85%", once: true },
-        },
-      );
-    });
-  }, []);
-
   return (
-    <section id="skills" className="relative mx-auto max-w-[1280px] px-6 py-32 md:px-20">
-      <SectionHeader number="// 002" title="SKILLS" />
-      <div ref={wrap} className="space-y-12">
-        {groups.map((g) => (
-          <div key={g.label} data-group>
-            <div className="mb-4 font-mono text-[11px] uppercase tracking-mono text-text-muted" style={{ letterSpacing: "0.25em" }}>
-              {g.label}
+    <section id="skills" className="border-b border-border-subtle py-16 md:py-24">
+      <div className="mx-auto max-w-[1120px] px-6 md:px-10">
+        <SectionHeader
+          number="// 03"
+          title="Technical Skills"
+          subtitle="Core languages, frameworks, and tools"
+        />
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {skillGroups.map((group) => (
+            <div key={group.label} className="border border-border-subtle bg-bg-surface p-5">
+              <h3 className="font-mono text-[11px] uppercase tracking-mono text-accent">
+                {group.label}
+              </h3>
+              <div className="mt-3.5 flex flex-wrap gap-2">
+                {group.items.map((item) => (
+                  <span
+                    key={item}
+                    className="border border-border-subtle bg-bg-elevated px-2.5 py-1 font-mono text-[12px] text-text-primary"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              {g.tags.map((t) => (
-                <span key={t.label} data-tag className="inline-block">
-                  <SkillTag tag={t} />
-                </span>
-              ))}
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </section>
   );

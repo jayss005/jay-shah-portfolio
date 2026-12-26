@@ -1,129 +1,152 @@
 import { useEffect, useRef, useState } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { splitWords } from "@/lib/splitText";
 import { SectionHeader } from "./SectionHeader";
 
-gsap.registerPlugin(ScrollTrigger);
+const EMAIL = "jaysshah235@gmail.com";
 
-const stats = [
-  { num: 1, suffix: "+", label: "PRODUCTION SAAS" },
-  { num: 9.49, suffix: "", label: "CGPA / 10", decimals: 2 },
-  { num: 2, suffix: "", label: "CERTIFICATIONS" },
-  { num: 3, suffix: "", label: "YEARS BUILDING" },
+const externalLinks = [
+  {
+    label: "GITHUB",
+    value: "github.com/jayss005",
+    href: "https://github.com/jayss005",
+  },
+  {
+    label: "LINKEDIN",
+    value: "linkedin.com/in/jay-shah-045586358",
+    href: "https://linkedin.com/in/jay-shah-045586358",
+  },
 ];
 
-const StatBlock = ({ num, suffix, label, decimals = 0 }: { num: number; suffix: string; label: string; decimals?: number }) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const [val, setVal] = useState(0);
-
-  useEffect(() => {
-    if (!ref.current) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVal(num);
-      return;
-    }
-    ScrollTrigger.create({
-      trigger: ref.current,
-      start: "top 85%",
-      once: true,
-      onEnter: () => {
-        const obj = { v: 0 };
-        gsap.to(obj, {
-          v: num,
-          duration: 0.8,
-          ease: "power2.out",
-          onUpdate: () => setVal(obj.v),
-        });
-      },
-    });
-  }, [num]);
-
-  return (
-    <div
-      ref={ref}
-      className="group flex-1 border border-border-subtle bg-bg-surface px-6 py-6 transition-all duration-200 hover:border-accent md:px-9"
-      data-cursor="hover"
-    >
-      <div className="font-display text-[40px] font-extrabold leading-none text-accent transition-colors md:text-[48px]">
-        {val.toFixed(decimals)}
-        {suffix}
-      </div>
-      <div className="mt-3 font-mono text-[11px] uppercase tracking-mono text-text-muted">{label}</div>
-    </div>
-  );
-};
-
-const QUOTE = "Full-stack by day. Shipping products by night.";
-
 export const About = () => {
-  const quoteRef = useRef<HTMLHeadingElement>(null);
-  const parasRef = useRef<HTMLDivElement>(null);
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (quoteRef.current) {
-      const words = splitWords(quoteRef.current);
-      words.forEach((w) => (w.style.color = "hsl(var(--text-faint))"));
-      ScrollTrigger.create({
-        trigger: quoteRef.current,
-        start: "top 75%",
-        end: "bottom 40%",
-        scrub: 1,
-        onUpdate: (st) => {
-          const progress = st.progress;
-          words.forEach((w, i) => {
-            const t = i / Math.max(1, words.length - 1);
-            w.style.color = progress >= t ? "hsl(var(--text-primary))" : "hsl(var(--text-faint))";
-          });
-        },
-      });
-    }
-    if (parasRef.current) {
-      const ps = parasRef.current.querySelectorAll("p");
-      gsap.fromTo(
-        ps,
-        { y: 24, autoAlpha: 0 },
-        {
-          y: 0,
-          autoAlpha: 1,
-          stagger: 0.2,
-          duration: 0.5,
-          ease: "power2.out",
-          scrollTrigger: { trigger: parasRef.current, start: "top 80%", once: true },
-        },
-      );
-    }
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
   }, []);
 
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+      timerRef.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fail silently if clipboard API is unavailable or blocked
+    }
+  };
   return (
-    <section id="about" className="relative mx-auto max-w-[1280px] px-6 py-32 md:px-20">
-      <SectionHeader number="// 001" title="ABOUT" />
+    <section id="about" className="py-16 md:py-24">
+      <div className="mx-auto max-w-[1120px] px-6 md:px-10">
+        <SectionHeader
+          number="// 04"
+          title="About & Contact"
+          subtitle="Engineering focus, resume, and direct links"
+        />
 
-      <div className="grid grid-cols-1 gap-12 md:grid-cols-[38%_62%]">
-        <h3 ref={quoteRef} className="font-display text-[28px] font-bold leading-[1.2] md:text-[36px]">
-          {QUOTE}
-        </h3>
-        <div ref={parasRef} className="space-y-6 font-body text-[16px] leading-[1.75]" style={{ color: "hsl(var(--text-primary) / 0.7)" }}>
-          <p>
-            I'm Jay — a full-stack developer from Pune, India. I build real-world products end-to-end, from Firebase
-            backends to polished Next.js and React Native frontends.
-          </p>
-          <p>
-            Currently in my 3rd year of B.Tech in Information Technology at Walchand Institute of Technology — CGPA
-            9.49/10. I care about clean architecture, great UX, and code that actually ships.
-          </p>
-          <p>
-            Outside of class, I build. FocusFlow is my flagship product — a real-time collaborative SaaS I architected
-            solo. AWS certified. JPMorgan simulation completed.
-          </p>
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.2fr_0.9fr]">
+          <div className="space-y-4 font-body text-[15px] leading-[1.75] text-text-muted md:text-[16px]">
+            <p className="text-text-primary">
+              I&apos;m a final-year Information Technology student interested in building software that solves
+              meaningful problems. I enjoy exploring how technology works, learning new concepts, and turning ideas into
+              practical applications.
+            </p>
+            <p>
+              My interests span AI engineering, software development, and system design. I like working across the
+              stack—from designing user-facing experiences to building backend systems and exploring how AI can make
+              applications more capable.
+            </p>
+            <p>
+              Outside individual projects, I&apos;m continuously strengthening my fundamentals, experimenting with new
+              technologies, and improving the way I approach engineering challenges.
+            </p>
+          </div>
+
+          <div id="contact" className="border border-border-subtle bg-bg-surface p-6 md:p-7">
+            <div className="font-mono text-[11px] uppercase tracking-mono text-accent">
+              Get in Touch
+            </div>
+
+            <div className="mt-4 divide-y divide-border-subtle">
+              <div className="flex items-center justify-between gap-3 py-3.5">
+                <a
+                  href={`mailto:${EMAIL}`}
+                  className="group min-w-0 flex-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <div className="font-mono text-[10px] uppercase tracking-mono text-text-muted">
+                    EMAIL
+                  </div>
+                  <div className="mt-0.5 truncate font-mono text-[13px] text-text-primary transition-colors group-hover:text-accent">
+                    {EMAIL}
+                  </div>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  aria-label="Copy email address"
+                  className={`shrink-0 border px-2.5 py-1 font-mono text-[11px] tracking-[0.1em] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    copied
+                      ? "border-[#A3E635] bg-[#181C1F] text-[#A3E635]"
+                      : "border-[#24292E] bg-[#181C1F] text-[#9AA4AE] hover:border-[#3D4752] hover:text-[#ECEFF1]"
+                  }`}
+                >
+                  {copied ? "COPIED" : "COPY"}
+                </button>
+                <span className="sr-only" aria-live="polite">
+                  {copied ? "Email address copied to clipboard" : ""}
+                </span>
+              </div>
+
+              {externalLinks.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group flex items-center justify-between gap-4 py-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <div>
+                    <div className="font-mono text-[10px] uppercase tracking-mono text-text-muted">
+                      {item.label}
+                    </div>
+                    <div className="mt-0.5 font-mono text-[13px] text-text-primary transition-colors group-hover:text-accent">
+                      {item.value}
+                    </div>
+                  </div>
+                  <span className="font-mono text-[13px] text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent">
+                    ↗
+                  </span>
+                </a>
+              ))}
+            </div>
+
+            <a
+              href="/Jay_Shah_Resume.pdf"
+              download="Jay_Shah_Resume.pdf"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-5 block w-full border border-accent bg-accent px-4 py-3 text-center font-mono text-[12px] font-bold text-bg-primary transition-colors duration-150 hover:bg-transparent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              Download Resume (PDF) ↗
+            </a>
+          </div>
         </div>
-      </div>
 
-      <div className="mt-16 flex flex-col md:flex-row md:gap-0">
-        {stats.map((s) => (
-          <StatBlock key={s.label} {...s} />
-        ))}
+        <footer className="mt-16 flex flex-wrap items-center justify-between gap-4 border-t border-border-subtle pt-6 font-mono text-[11px] text-text-muted">
+          <span>Jay Shah · AI &amp; Full-Stack Engineer</span>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            Back to Top ↑
+          </button>
+        </footer>
       </div>
     </section>
   );

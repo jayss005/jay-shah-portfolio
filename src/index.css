@@ -2,21 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Brutalist dark design system. All colors HSL. */
+/* Technical editorial dark design system. All colors HSL. */
 @layer base {
   :root {
-    /* Brutalist palette */
-    --bg-primary: 0 0% 4%;          /* #0a0a0a */
-    --bg-surface: 0 0% 7%;          /* #111111 */
-    --bg-elevated: 0 0% 9%;         /* #161616 */
-    --border-subtle: 0 0% 13%;      /* #222222 */
-    --border-bold: 0 0% 100%;       /* #ffffff */
-    --text-primary: 0 0% 91%;       /* #e8e8e8 */
-    --text-muted: 0 0% 40%;         /* #666666 */
-    --text-faint: 0 0% 20%;         /* #333333 */
-    --accent: 81 100% 67%;          /* #b8ff57 */
-    --accent-dim: 81 58% 42%;       /* #7aab2e */
-    --danger: 0 100% 62%;           /* #ff3c3c */
+    --bg-primary: 200 12% 5%;       /* #0B0D0E */
+    --bg-surface: 204 12% 8%;       /* #121517 */
+    --bg-elevated: 206 12% 11%;     /* #181C1F */
+    --border-subtle: 210 12% 16%;   /* #24292E */
+    --border-bold: 210 14% 28%;     /* #3D4752 */
+    --text-primary: 204 17% 93%;    /* #ECEFF1 */
+    --text-muted: 210 11% 64%;      /* #9AA4AE */
+    --text-faint: 210 10% 34%;      /* #4E5760 */
+    --accent: 83 78% 55%;           /* #A3E635 */
+    --accent-dim: 83 55% 40%;
+    --danger: 0 72% 56%;
 
     /* shadcn token aliases */
     --background: var(--bg-primary);
@@ -38,15 +37,6 @@
     --input: var(--border-subtle);
     --ring: var(--accent);
     --radius: 0px;
-
-    --sidebar-background: var(--bg-primary);
-    --sidebar-foreground: var(--text-primary);
-    --sidebar-primary: var(--accent);
-    --sidebar-primary-foreground: var(--bg-primary);
-    --sidebar-accent: var(--bg-elevated);
-    --sidebar-accent-foreground: var(--text-primary);
-    --sidebar-border: var(--border-subtle);
-    --sidebar-ring: var(--accent);
   }
 }
 
@@ -56,6 +46,7 @@
   }
   html {
     background: hsl(var(--bg-primary));
+    scroll-behavior: smooth;
   }
   body {
     @apply bg-background text-foreground font-body;
@@ -66,54 +57,19 @@
     background: hsl(var(--accent));
     color: hsl(var(--bg-primary));
   }
-  /* Hide native cursor on desktop pointer devices */
-  @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
-    html.cursor-hidden, html.cursor-hidden * {
-      cursor: none !important;
-    }
-  }
 }
 
 @layer utilities {
   .font-display { font-family: 'Syne', sans-serif; }
   .font-body { font-family: 'Inter', sans-serif; }
   .font-mono { font-family: 'JetBrains Mono', monospace; }
-  .tracking-mono { letter-spacing: 0.2em; }
+  .tracking-mono { letter-spacing: 0.12em; }
 }
 
-/* Grain texture animation */
-@keyframes grain-shift {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(-2%, 1%); }
-  50% { transform: translate(1%, -2%); }
-  75% { transform: translate(-1%, -1%); }
-}
-.grain-layer {
-  animation: grain-shift 0.4s steps(4) infinite;
-}
-
-/* Blink keyframes */
-@keyframes blink {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-.blink { animation: blink 1s step-end infinite; }
-
-/* Scroll-down indicator */
-@keyframes pulse-fade {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 1; }
-}
-.pulse-fade { animation: pulse-fade 2s ease-in-out infinite; }
-
-@keyframes bob {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(6px); }
-}
-.bob { animation: bob 1.5s ease-in-out infinite; }
-
-/* Reduced motion: kill all animations */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;

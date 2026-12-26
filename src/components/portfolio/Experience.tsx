@@ -1,85 +1,81 @@
-import { useEffect, useRef } from "react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SectionHeader } from "./SectionHeader";
 
-gsap.registerPlugin(ScrollTrigger);
-
-const tech = ["Java", "Spring Boot", "Angular", "MySQL"];
+const internTech = ["Java", "Spring Boot", "Angular", "MySQL"];
 
 export const Experience = () => {
-  const lineRef = useRef<HTMLDivElement>(null);
-  const nodeRef = useRef<HTMLDivElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const trig = { trigger: lineRef.current, start: "top 80%", once: true };
-    if (lineRef.current) {
-      gsap.fromTo(
-        lineRef.current,
-        { scaleY: 0, transformOrigin: "top" },
-        { scaleY: 1, duration: 0.6, ease: "power2.out", scrollTrigger: trig },
-      );
-    }
-    if (nodeRef.current) {
-      gsap.fromTo(
-        nodeRef.current,
-        { scale: 0, autoAlpha: 0 },
-        {
-          scale: 1, autoAlpha: 1, duration: 0.3,
-          scrollTrigger: trig,
-          delay: 0.2,
-        },
-      );
-    }
-    if (cardRef.current) {
-      gsap.fromTo(
-        cardRef.current,
-        { x: 32, autoAlpha: 0 },
-        { x: 0, autoAlpha: 1, duration: 0.5, ease: "power3.out", scrollTrigger: trig, delay: 0.2 },
-      );
-    }
-  }, []);
-
   return (
-    <section id="experience" className="relative mx-auto max-w-[1280px] px-6 py-32 md:px-20">
-      <SectionHeader number="// 003" title="EXPERIENCE" />
-      <div className="relative pl-12">
-        <div ref={lineRef} className="absolute left-0 top-0 h-full w-px bg-border-subtle" />
-        <div ref={nodeRef} className="absolute -left-[3px] top-2 h-2 w-2 bg-accent" />
+    <section id="experience" className="border-b border-border-subtle py-16 md:py-24">
+      <div className="mx-auto max-w-[1120px] px-6 md:px-10">
+        <SectionHeader
+          number="// 02"
+          title="Experience & Education"
+          subtitle="Industry internship & academic background"
+        />
 
-        <div
-          ref={cardRef}
-          className="group border border-border-subtle bg-bg-surface p-8 transition-all duration-200 hover:border-accent"
-          style={{ borderLeft: "4px solid hsl(var(--accent))" }}
-          data-cursor="hover"
-        >
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="font-display text-[20px] font-bold text-text-primary transition-transform duration-200 group-hover:translate-x-2">
-              SOFT TEST LABS
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.25fr_0.9fr]">
+          {/* Internship */}
+          <article className="border border-border-subtle border-l-2 border-l-accent bg-bg-surface p-7">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div className="font-mono text-[11px] uppercase tracking-mono text-accent">Experience</div>
+              <span className="font-mono text-[12px] text-text-muted">June 2025 – July 2025</span>
+            </div>
+
+            <h3 className="mt-2 font-display text-[22px] font-bold text-text-primary">
+              Software Intern — Soft Test Labs
             </h3>
-            <span className="font-mono text-[12px] text-text-muted">JUN 2025 – JUL 2025</span>
-          </div>
-          <div className="mt-2 font-mono text-[13px] text-accent">
-            SOFTWARE DEVELOPMENT ENGINEERING INTERN · PUNE
-          </div>
-          <ul className="mt-5 space-y-3 font-body text-[15px] leading-[1.7]" style={{ color: "hsl(var(--text-primary) / 0.7)" }}>
-            <li>• Built 5+ RESTful APIs in Java Spring Boot handling core business logic and data operations for client-facing features</li>
-            <li>• Developed 5+ end-to-end Angular frontend pages integrated with Spring Boot APIs, delivering production-ready user features</li>
-            <li>• Designed and managed MySQL relational schemas for a multi-module application supporting complex data requirements</li>
-            <li>• Applied industry-standard practices through structured code reviews and collaborative team workflows</li>
-          </ul>
-          <div className="mt-6 flex flex-wrap gap-2">
-            {tech.map((t) => (
-              <span
-                key={t}
-                className="inline-block border border-text-faint bg-bg-surface px-3 py-1 font-mono text-[11px] text-text-primary"
-              >
-                {t}
-              </span>
-            ))}
-          </div>
+
+            <ul className="mt-4 space-y-2.5 font-body text-[15px] leading-[1.65] text-text-muted">
+              <li>• Developed full-stack application features using Java Spring Boot, Angular, and MySQL.</li>
+              <li>• Worked on REST API development and frontend integration.</li>
+              <li>• Contributed to application functionality across frontend and backend components.</li>
+            </ul>
+
+            <div className="mt-5 flex flex-wrap gap-2">
+              {internTech.map((t) => (
+                <span
+                  key={t}
+                  className="border border-border-subtle bg-bg-elevated px-2.5 py-1 font-mono text-[11px] text-text-muted"
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+          </article>
+
+          {/* Education */}
+          <article id="education" className="flex flex-col justify-between border border-border-subtle bg-bg-surface p-7">
+            <div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div className="font-mono text-[11px] uppercase tracking-mono text-accent">Education</div>
+                <span className="font-mono text-[12px] text-text-muted">Expected May 2027</span>
+              </div>
+
+              <h3 className="mt-2 font-display text-[22px] font-bold text-text-primary">
+                B.Tech Information Technology
+              </h3>
+              <p className="mt-1 font-body text-[15px] text-text-muted">
+                Walchand Institute of Technology, Solapur
+              </p>
+
+              <div className="mt-5 inline-block border border-border-subtle bg-bg-elevated px-3.5 py-2 font-mono text-[13px] font-medium text-text-primary">
+                CGPA: <span className="text-accent">9.42 / 10</span>
+              </div>
+            </div>
+
+            <div className="mt-6 border-t border-border-subtle pt-4">
+              <div className="font-mono text-[10px] uppercase tracking-mono text-text-muted">
+                Certifications
+              </div>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <span className="border border-border-subtle bg-bg-elevated px-2.5 py-1 font-mono text-[11px] text-text-muted">
+                  AWS — Cloud Architecting
+                </span>
+                <span className="border border-border-subtle bg-bg-elevated px-2.5 py-1 font-mono text-[11px] text-text-muted">
+                  JPMorgan Chase — SWE Simulation
+                </span>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
     </section>

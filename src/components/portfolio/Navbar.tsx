@@ -1,52 +1,68 @@
 import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
-const links = [
-  { id: "about", label: "ABOUT" },
-  { id: "skills", label: "SKILLS" },
-  { id: "experience", label: "EXPERIENCE" },
-  { id: "projects", label: "PROJECTS" },
-  { id: "contact", label: "CONTACT" },
+const navItems = [
+  { id: "projects", label: "Projects" },
+  { id: "experience", label: "Experience" },
+  { id: "skills", label: "Skills" },
+  { id: "about", label: "About" },
+  { id: "contact", label: "Contact" },
 ];
 
 export const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [active, setActive] = useState("");
   const [open, setOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 100);
-      const dy = y - lastY;
-      if (Math.abs(dy) > 8) {
-        setHidden(dy > 0 && y > 200);
-        lastY = y;
-      }
-    };
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  useEffect(() => {
+    if (location.pathname !== "/") {
+      setActive(location.pathname.startsWith("/projects") ? "projects" : "");
+      return;
+    }
+
+    if (typeof IntersectionObserver === "undefined") return;
+
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) setActive(e.target.id);
         });
       },
-      { rootMargin: "-40% 0px -55% 0px" },
+      { rootMargin: "-35% 0px -55% 0px" },
     );
-    links.forEach((l) => {
-      const el = document.getElementById(l.id);
+
+    navItems.forEach((item) => {
+      const el = document.getElementById(item.id);
       if (el) obs.observe(el);
     });
+
     return () => obs.disconnect();
-  }, []);
+  }, [location.pathname]);
 
   const go = (id: string) => {
     setOpen(false);
+    if (location.pathname !== "/") {
+      navigate("/", { state: { scrollTo: id } });
+      return;
+    }
     if (id === "top") {
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
@@ -56,96 +72,112 @@ export const Navbar = () => {
 
   return (
     <>
-      <nav
-        className="fixed left-0 right-0 top-0 z-[80] h-16 transition-all duration-300"
+      <header
+        className="fixed left-0 right-0 top-0 z-50 h-16 border-b border-border-subtle transition-colors duration-150"
         style={{
-          transform: hidden ? "translateY(-100%)" : "translateY(0)",
           background: scrolled ? "hsl(var(--bg-primary) / 0.92)" : "hsl(var(--bg-primary))",
-          backdropFilter: scrolled ? "blur(12px)" : "none",
-          borderBottom: `1px solid hsl(var(--${scrolled ? "border-subtle" : "border-subtle"}))`,
+          backdropFilter: scrolled ? "blur(10px)" : "none",
         }}
       >
-        <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between px-6 md:px-20">
+        <nav
+          aria-label="Primary"
+          className="mx-auto flex h-full max-w-[1120px] items-center justify-between px-6 md:px-10"
+        >
           <button
+            type="button"
             onClick={() => go("top")}
-            className="font-display text-[18px] font-bold tracking-tight text-text-primary transition-colors duration-200 hover:text-accent"
-            data-cursor="hover"
+            className="font-display text-[17px] font-bold tracking-tight text-text-primary transition-colors duration-150 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            JAY SHAH
+            Jay Shah
           </button>
 
-          <div className="hidden items-center gap-10 md:flex">
-            {links.map((l) => (
-              <button
-                key={l.id}
-                onClick={() => go(l.id)}
-                className="group relative font-mono text-[12px] uppercase tracking-mono transition-colors duration-150"
-                style={{ color: active === l.id ? "hsl(var(--accent))" : "hsl(var(--text-muted))" }}
-                data-cursor="hover"
-              >
-                <span className="group-hover:text-text-primary transition-colors">{l.label}</span>
-                <span
-                  className="absolute -bottom-1 left-0 h-[1px] origin-left bg-accent transition-transform duration-200"
-                  style={{ width: "100%", transform: active === l.id ? "scaleX(1)" : "scaleX(0)" }}
-                />
-                <span className="absolute -bottom-1 left-0 h-[1px] w-full origin-left scale-x-0 bg-accent transition-transform duration-200 group-hover:scale-x-100" />
-              </button>
-            ))}
-            <button
-              onClick={() => go("contact")}
-              className="group relative overflow-hidden border-2 border-accent px-5 py-2.5 font-mono text-[12px] font-bold tracking-mono text-accent"
-              data-cursor="button"
+          <div className="hidden items-center gap-7 md:flex">
+            {navItems.map((item) => {
+              const isActive = active === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => go(item.id)}
+                  className={`relative py-1 font-mono text-[12px] uppercase tracking-mono transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                    isActive ? "text-accent" : "text-text-muted hover:text-text-primary"
+                  }`}
+                >
+                  {item.label}
+                  {isActive && <span className="absolute bottom-0 left-0 h-[1px] w-full bg-accent" />}
+                </button>
+              );
+            })}
+            <a
+              href="/Jay_Shah_Resume.pdf"
+              download="Jay_Shah_Resume.pdf"
+              target="_blank"
+              rel="noreferrer"
+              className="border border-border-bold bg-bg-surface px-3.5 py-1.5 font-mono text-[12px] font-medium text-text-primary transition-colors duration-150 hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <span className="absolute inset-0 -translate-x-full bg-accent transition-transform duration-200 group-hover:translate-x-0" />
-              <span className="relative transition-colors duration-200 group-hover:text-bg-primary">
-                HIRE ME <span className="inline-block transition-transform group-hover:translate-x-1">→</span>
-              </span>
-            </button>
+              Resume ↗
+            </a>
           </div>
 
           <button
-            onClick={() => setOpen((o) => !o)}
-            aria-label="Menu"
-            className="relative h-8 w-8 md:hidden"
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            className="relative flex h-10 w-10 items-center justify-center border border-border-subtle text-text-primary transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:hidden"
           >
-            <span
-              className="absolute left-0 top-2 block h-[2px] w-full bg-text-primary transition-transform duration-200"
-              style={{ transform: open ? "translateY(6px) rotate(45deg)" : "none" }}
-            />
-            <span
-              className="absolute left-0 top-4 block h-[2px] w-full bg-text-primary transition-opacity duration-200"
-              style={{ opacity: open ? 0 : 1 }}
-            />
-            <span
-              className="absolute left-0 top-6 block h-[2px] w-full bg-text-primary transition-transform duration-200"
-              style={{ transform: open ? "translateY(-6px) rotate(-45deg)" : "none" }}
-            />
+            <span className="sr-only">Menu</span>
+            <div className="relative h-4 w-5">
+              <span
+                className="absolute left-0 top-0 block h-[2px] w-full bg-current transition-transform duration-150"
+                style={{ transform: open ? "translateY(7px) rotate(45deg)" : "none" }}
+              />
+              <span
+                className="absolute left-0 top-[7px] block h-[2px] w-full bg-current transition-opacity duration-150"
+                style={{ opacity: open ? 0 : 1 }}
+              />
+              <span
+                className="absolute left-0 top-[14px] block h-[2px] w-full bg-current transition-transform duration-150"
+                style={{ transform: open ? "translateY(-7px) rotate(-45deg)" : "none" }}
+              />
+            </div>
           </button>
-        </div>
-      </nav>
+        </nav>
+      </header>
 
-      {/* Mobile overlay */}
+      {/* Mobile navigation drawer */}
       <div
-        className="fixed inset-0 z-[70] flex flex-col items-center justify-center gap-8 bg-bg-primary transition-all duration-300 md:hidden"
-        style={{
-          opacity: open ? 1 : 0,
-          pointerEvents: open ? "auto" : "none",
-        }}
+        id="mobile-nav"
+        aria-hidden={!open}
+        className={`fixed inset-0 top-16 z-40 flex flex-col justify-between border-t border-border-subtle bg-bg-primary px-6 py-8 transition-opacity duration-150 md:hidden ${
+          open ? "visible opacity-100" : "invisible pointer-events-none opacity-0"
+        }`}
       >
-        {links.map((l, i) => (
-          <button
-            key={l.id}
-            onClick={() => go(l.id)}
-            className="font-display text-4xl font-extrabold text-text-primary transition-all duration-300 hover:text-accent"
-            style={{
-              transform: open ? "translateX(0)" : "translateX(-32px)",
-              opacity: open ? 1 : 0,
-              transitionDelay: `${i * 80}ms`,
-            }}
+        <div className="flex flex-col gap-2">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              tabIndex={open ? 0 : -1}
+              onClick={() => go(item.id)}
+              className="border-b border-border-subtle py-4 text-left font-display text-2xl font-bold text-text-primary transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              {item.label}
+            </button>
+          ))}
+          <a
+            href="/Jay_Shah_Resume.pdf"
+            download="Jay_Shah_Resume.pdf"
+            target="_blank"
+            rel="noreferrer"
+            tabIndex={open ? 0 : -1}
+            onClick={() => setOpen(false)}
+            className="mt-4 inline-flex items-center justify-center border border-accent bg-accent px-5 py-3.5 font-mono text-[13px] font-bold text-bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            {l.label}
-          </button>
-        ))}
+            Download Resume ↗
+          </a>
+        </div>
       </div>
     </>
   );

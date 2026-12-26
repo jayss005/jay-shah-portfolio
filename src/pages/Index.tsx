@@ -1,37 +1,49 @@
 import { useEffect } from "react";
-import { CustomCursor } from "@/lib/cursor";
-import { GrainOverlay } from "@/lib/grain";
+import { useLocation } from "react-router-dom";
 import { ScrollProgress } from "@/lib/scrollProgress";
-import { LoadSequence } from "@/components/portfolio/LoadSequence";
 import { Navbar } from "@/components/portfolio/Navbar";
 import { Hero } from "@/components/portfolio/Hero";
-import { About } from "@/components/portfolio/About";
-import { Skills } from "@/components/portfolio/Skills";
-import { Experience } from "@/components/portfolio/Experience";
 import { Projects } from "@/components/portfolio/Projects";
-import { Resume } from "@/components/portfolio/Resume";
-import { Contact } from "@/components/portfolio/Contact";
+import { Experience } from "@/components/portfolio/Experience";
+import { Skills } from "@/components/portfolio/Skills";
+import { About } from "@/components/portfolio/About";
 
 const Index = () => {
+  const location = useLocation();
+
   useEffect(() => {
-    document.title = "Jay Shah — Full-Stack Developer & Product Builder";
+    document.title = "Jay Shah — AI & Full-Stack Engineer";
   }, []);
 
+  useEffect(() => {
+    const state = location.state as { scrollTo?: string } | null;
+    const targetId = state?.scrollTo || (location.hash ? location.hash.slice(1) : "");
+    if (!targetId) return;
+
+    if (targetId === "top") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth" });
+    }, 50);
+
+    return () => window.clearTimeout(timer);
+  }, [location.state, location.hash]);
+
   return (
-    <main className="relative min-h-screen w-full overflow-x-hidden bg-bg-primary text-text-primary">
-      <LoadSequence />
-      <GrainOverlay />
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-bg-primary text-text-primary">
       <ScrollProgress />
-      <CustomCursor />
       <Navbar />
-      <Hero />
-      <About />
-      <Skills />
-      <Experience />
-      <Projects />
-      <Resume />
-      <Contact />
-    </main>
+      <main>
+        <Hero />
+        <Projects />
+        <Experience />
+        <Skills />
+        <About />
+      </main>
+    </div>
   );
 };
 
